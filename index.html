@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="dark" data-accent="amber" data-glass="standard" data-corner="round" data-effects="on">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="استودیو حامی — طراحی سایت، نرم‌افزار اختصاصی و ایجنت‌های هوش مصنوعی | Studio Hami — websites, custom software and AI agents" />
+    <title>استودیو حامی | Studio Hami</title>
+    <script>
+      // Apply the saved appearance before the first paint, so the page never
+      // flashes the wrong theme. These defaults mirror src/theme/ThemeProvider.ts.
+      (function () {
+        try {
+          var saved = JSON.parse(localStorage.getItem("hami.settings.v1") || "{}");
+          var dark =
+            saved.themeMode === "dark" ||
+            ((saved.themeMode || "system") === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+          var root = document.documentElement;
+          root.dataset.theme = dark ? "dark" : "light";
+          if (saved.accent) root.dataset.accent = saved.accent;
+          if (saved.glass) root.dataset.glass = saved.glass;
+          if (saved.corner) root.dataset.corner = saved.corner;
+          root.dataset.effects = saved.effects === false ? "off" : "on";
+          if (saved.lang === "en") {
+            root.lang = "en";
+            root.dir = "ltr";
+          }
+        } catch (error) {
+          /* storage unavailable: the defaults in the markup stay */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
