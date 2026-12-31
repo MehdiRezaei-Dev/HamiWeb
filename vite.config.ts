@@ -1,9 +1,28 @@
+
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// The ship target is http://localhost:1819 for both dev and preview.
 export default defineConfig({
   plugins: [react()],
-  server: { port: 1819, host: true },
-  preview: { port: 1819, host: true },
+
+  // GitHub Pages repository path
+  base: "/HamiWeb/",
+
+  server: {
+    host: true,
+    port: 1819,
+    strictPort: true,
+  },
+
+  preview: {
+    host: true,
+    port: 1819,
+    strictPort: true,
+  },
+
+  build: {
+    outDir: "dist",
+    emptyOutDir: true,
+  },
 });
+
