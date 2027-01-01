@@ -9,23 +9,23 @@ import { Link, useNavigate } from "react-router-dom";
 import { Glass, Button, Input, Select, Checkbox, Dialog } from "glisse";
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import {
+  ArrowUpRight,
   ChevronDown,
   CircleCheck,
   MapPin,
   MessageCircle,
   Phone,
   Send,
-  Sparkles,
 } from "lucide-react";
 import { useI18n } from "../i18n/I18nProvider";
 import { useTheme } from "../theme/ThemeProvider";
 import { useSound } from "../sound/useSound";
 import { usePageTitle } from "../lib/usePageTitle";
+import { useTehranClock } from "../lib/useTehranClock";
 import { useWebGL } from "../lib/useWebGL";
 import { SectionShell } from "../components/SectionShell";
 import { Reveal } from "../components/Reveal";
 import { TraceCanvas } from "../components/TraceCanvas";
-import { ConsolePanel } from "../components/ConsolePanel";
 import { FAQAccordion } from "../components/FAQAccordion";
 import { GlassCard, GlassPanel } from "../components/GlassCard";
 import { Segmented } from "../components/Segmented";
@@ -116,35 +116,40 @@ export function Home() {
 /* ---------- Hero: sticky scene, spread by scroll ---------- */
 
 function Hero() {
-  const { loc, lang } = useI18n();
+  const { loc, lang, fmt } = useI18n();
   const { play } = useSound();
   const navigate = useNavigate();
   const track = useRef<HTMLElement>(null);
+  const clock = useTehranClock(false);
 
-  // The "a little bit of unlimited scroll": the first screen holds for a
-  // moment while the scene spreads and the copy lifts away.
+  // The first screen holds for two screens of scroll: the copy hands over
+  // to three reveal cards — what the studio actually makes — while the
+  // scene spreads behind them. Transforms and opacity only.
   const { scrollYProgress } = useScroll({
     target: track,
     offset: ["start start", "end start"],
   });
-  const copyY = useTransform(scrollYProgress, [0, 1], [0, -70]);
-  const copyOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
-  const objectY = useTransform(scrollYProgress, [0, 1], [0, -110]);
-  const objectRotate = useTransform(scrollYProgress, [0, 1], [0, lang === "fa" ? -18 : 18]);
-  const m1 = useTransform(scrollYProgress, [0, 1], [0, lang === "fa" ? 110 : -110]);
-  const m2 = useTransform(scrollYProgress, [0, 1], [0, -150]);
-  const m3 = useTransform(scrollYProgress, [0, 1], [0, lang === "fa" ? -60 : 60]);
+  const copyY = useTransform(scrollYProgress, [0.1, 0.5], [0, -80]);
+  const copyOpacity = useTransform(scrollYProgress, [0.1, 0.45], [1, 0]);
+  const copyPointer = useTransform(copyOpacity, (v) => (v > 0.5 ? ("auto" as const) : ("none" as const)));
+  const objectY = useTransform(scrollYProgress, [0, 1], [0, -80]);
+  const objectRotate = useTransform(scrollYProgress, [0, 1], [0, lang === "fa" ? -14 : 14]);
+  const m1 = useTransform(scrollYProgress, [0, 1], [0, lang === "fa" ? 90 : -90]);
+  const m2 = useTransform(scrollYProgress, [0, 1], [0, -120]);
+  const m3 = useTransform(scrollYProgress, [0, 1], [0, lang === "fa" ? -50 : 50]);
+  const revealsOpacity = useTransform(scrollYProgress, [0.4, 0.62], [0, 1]);
+  const revealsY = useTransform(scrollYProgress, [0.4, 0.62], [44, 0]);
+  const revealsPointer = useTransform(revealsOpacity, (v) => (v > 0.5 ? ("auto" as const) : ("none" as const)));
 
   return (
     <section id="hero" className="hero-track" ref={track}>
       <div className="hero-sticky">
         <TraceCanvas className="hero-canvas ambient" />
         <div className="content hero-stage">
-          <motion.div className="hero-copy" style={{ y: copyY, opacity: copyOpacity }}>
+          <motion.div className="hero-copy" style={{ y: copyY, opacity: copyOpacity, pointerEvents: copyPointer }}>
             <span className="hero-pill">
               <span className="hero-pill-dot" aria-hidden="true" />
               {loc(heroV2.pill)}
-              <Sparkles size={14} aria-hidden="true" />
             </span>
             <h1 className="hero-title">
               {loc(heroV2.titleRest)}{" "}
@@ -154,7 +159,6 @@ function Hero() {
                   <path d="M2 9 C 30 3, 90 3, 118 8" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
                 </svg>
               </span>
-              <span className="hero-accent-dot">.</span>
             </h1>
             <p className="hero-lead">{loc(heroV2.lead)}</p>
             <div className="hero-actions">
@@ -171,20 +175,58 @@ function Hero() {
             <motion.div className="hero-object" style={{ y: objectY, rotate: objectRotate }}>
               <BrandMark />
             </motion.div>
-            <motion.div className="hero-mockup hero-mockup-1" style={{ y: m1 }}>
+            <motion.div className="hero-mockup hero-mockup-1" style={{ y: m1 }} aria-hidden="true">
               <MockupWindow scene="analytics" />
             </motion.div>
-            <motion.div className="hero-mockup hero-mockup-2" style={{ y: m2 }}>
+            <motion.div className="hero-mockup hero-mockup-2" style={{ y: m2 }} aria-hidden="true">
               <MockupWindow scene="coffee" />
             </motion.div>
-            <motion.div className="hero-mockup hero-mockup-3" style={{ y: m3 }}>
+            <motion.div className="hero-mockup hero-mockup-3" style={{ y: m3 }} aria-hidden="true">
               <MockupWindow scene="architecture" />
             </motion.div>
-            <Reveal className="hero-console">
-              <ConsolePanel />
-            </Reveal>
           </div>
         </div>
+
+        {/* The payoff of the held first screen: what the studio makes. */}
+        <motion.div className="hero-reveals" style={{ opacity: revealsOpacity, y: revealsY, pointerEvents: revealsPointer }}>
+          {heroV2.reveals.map((item, i) => (
+            <Glass key={item.title.en} interactive className="hero-reveal-card" style={{ borderRadius: "var(--radius-card)" }}>
+              <div className="hero-reveal-inner">
+                <span className="mono hero-reveal-index" dir="ltr">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="hero-reveal-title">{loc(item.title)}</span>
+                <span className="hero-reveal-sub">{loc(item.sub)}</span>
+              </div>
+            </Glass>
+          ))}
+          <Glass className="console-strip glass-deep" style={{ borderRadius: "var(--radius-card)" }}>
+            <div className="console-strip-inner">
+              <span className="console-clock">
+                {loc({ fa: "یزد", en: "Yazd" })}
+                <bdi>{clock}</bdi>
+              </span>
+              <span className="console-strip-stat">
+                <span className="console-strip-figure">{fmt(6)}</span>
+                <span className="console-strip-label">{loc({ fa: "خط خدمت", en: "Service lines" })}</span>
+              </span>
+              <span className="console-strip-stat">
+                <span className="console-strip-figure">{fmt(1)}</span>
+                <span className="console-strip-label">{loc({ fa: "محصول منتشرشده", en: "Published product" })}</span>
+              </span>
+              <a
+                className="console-strip-product"
+                href="https://hg.hami87.com"
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`${loc({ fa: "حامی حضور", en: "Hami Hozour" })} — ${loc(misc.opensNew)}`}
+              >
+                {loc({ fa: "حامی حضور", en: "Hami Hozour" })}
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            </div>
+          </Glass>
+        </motion.div>
 
         <button
           type="button"

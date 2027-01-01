@@ -201,9 +201,10 @@ const flagshipShort = { fa: "حامی حضور", en: "Hami Hozour" } as Localize
 
 export const heroV2 = {
   pill: { fa: "آماده شروع پروژه‌های جدید", en: "Available for new projects" } as Localized,
-  titleAccent: { fa: "به‌سوی", en: "forward" } as Localized,
+  // The accent lands on the last words of the line, in either language.
+  titleAccent: { fa: "جلو می‌برد.", en: "forward." } as Localized,
   titleRest: {
-    fa: "تجربه‌های دیجیتالی که کسب‌وکار شما را جلو می‌برند",
+    fa: "تجربه‌های دیجیتالی که کسب‌وکار شما را",
     en: "We build digital experiences that move businesses",
   } as Localized,
   lead: {
@@ -212,6 +213,12 @@ export const heroV2 = {
   } as Localized,
   primary: homeHero.primary,
   secondary: homeHero.secondary,
+  // What the scroll of the hero reveals: the three things the studio makes.
+  reveals: [
+    { title: { fa: "وب‌سایت", en: "Websites" }, sub: { fa: "شرکتی و فروشگاهی", en: "Corporate and shop" } },
+    { title: { fa: "نرم‌افزار اختصاصی", en: "Custom software" }, sub: { fa: "سامانه و پنل مدیریت", en: "Systems and panels" } },
+    { title: { fa: "ایجنت هوش مصنوعی", en: "AI agents" }, sub: { fa: "اتوماسیون و دستیار", en: "Automation and assistants" } },
+  ] as { title: Localized; sub: Localized }[],
 };
 
 export const work = {

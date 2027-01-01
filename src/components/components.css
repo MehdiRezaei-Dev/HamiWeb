@@ -279,50 +279,180 @@ button {
   gap: var(--space-3);
 }
 
-/* ---- Nav ---- */
+/* ---- Nav: one floating glass pill ---- */
 .nav-wrap {
   position: fixed;
-  inset-block-start: 12px;
+  inset-block-start: 14px;
   inset-inline: var(--space-4);
   z-index: 50;
-  max-width: calc(var(--content-max) + 2 * var(--space-4));
+  max-width: 1080px;
   margin-inline: auto;
-  transition: inset-block-start var(--dur-scene) var(--ease-settle);
 }
 
-.nav-wrap[data-scrolled] {
-  inset-block-start: 8px;
-}
-
-.nav-wrap > * {
+.nav-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 8px;
   width: 100%;
+  transition: box-shadow var(--dur-enter) var(--ease-settle);
+}
+
+.nav-wrap[data-scrolled] .nav-pill {
+  box-shadow: var(--shadow-lift);
 }
 
 .nav-brand {
-  display: flex;
-  flex-direction: column;
-  align-self: center;
-  padding-inline: var(--space-3);
-  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-2) var(--space-3);
+  flex-shrink: 0;
 }
 
 .nav-brand-name {
   font-weight: var(--weight-semibold);
+  font-size: var(--text-md);
   color: var(--text-1);
   white-space: nowrap;
-  transition: opacity var(--dur-enter) var(--ease-settle);
 }
 
-.nav-brand-latin {
-  font-size: 10px;
-  color: var(--text-3);
-  letter-spacing: 0.08em;
-  transition: opacity var(--dur-enter) var(--ease-settle);
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline: auto;
 }
 
-/* Scrolled: the bar condenses to its one-line form. */
-.nav-wrap[data-scrolled] .nav-brand-latin {
-  display: none;
+.nav-link {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text-2);
+  padding: 8px 14px;
+  border-radius: 999px;
+  transition: color var(--dur-feedback) var(--ease-settle), background var(--dur-feedback) var(--ease-settle);
+}
+
+.nav-link:hover {
+  color: var(--text-1);
+}
+
+.nav-link[aria-current="page"] {
+  color: var(--text-1);
+  background: var(--bg-raised-2);
+}
+
+.nav-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline-start: auto;
+}
+
+.nav-links + .nav-controls {
+  margin-inline-start: var(--space-2);
+}
+
+.nav-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+  font-family: inherit;
+  transition: color var(--dur-feedback) var(--ease-settle), background var(--dur-feedback) var(--ease-settle);
+}
+
+.nav-icon:hover {
+  color: var(--text-1);
+  background: var(--bg-raised-2);
+}
+
+.nav-icon-text {
+  width: auto;
+  min-width: 36px;
+  padding-inline: var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.nav-cta {
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: #fff;
+  background: var(--accent-fill);
+  padding: 10px var(--space-5);
+  border-radius: 999px;
+  margin-inline-start: var(--space-2);
+  transition: filter var(--dur-feedback) var(--ease-settle), transform var(--dur-feedback) var(--ease-settle);
+}
+
+.nav-cta:hover {
+  filter: brightness(1.08);
+}
+
+.nav-cta:active {
+  transform: scale(0.98);
+}
+
+/* The small menu under the pill (mobile) */
+.nav-menu {
+  position: absolute;
+  inset-block-start: calc(100% + 8px);
+  inset-inline: 0;
+  z-index: 60;
+}
+
+.nav-menu-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2);
+}
+
+.nav-menu-item {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  color: var(--text-2);
+  text-align: start;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  transition: color var(--dur-feedback) var(--ease-settle), background var(--dur-feedback) var(--ease-settle);
+}
+
+.nav-menu-item:hover {
+  color: var(--text-1);
+  background: var(--bg-raised-2);
+}
+
+.nav-menu-item[aria-current="page"] {
+  color: var(--text-1);
+}
+
+.nav-menu-cta {
+  color: var(--accent-text);
+  font-weight: var(--weight-semibold);
+}
+
+@media (max-width: 860px) {
+  .nav-wrap {
+    inset-inline: var(--space-3);
+  }
 }
 
 /* ---- Hero ---- */
