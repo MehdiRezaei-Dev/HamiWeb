@@ -194,3 +194,54 @@ export const consoleFacts = {
     { key: "agent", label: { fa: "ایجنت", en: "Agent" } },
   ],
 };
+
+const flagshipShort = { fa: "حامی حضور", en: "Hami Hozour" } as Localized;
+
+/* ---------- 0.10 additions: reference-style hero + work section ---------- */
+
+export const heroV2 = {
+  pill: { fa: "آماده شروع پروژه‌های جدید", en: "Available for new projects" } as Localized,
+  titleAccent: { fa: "به‌سوی", en: "forward" } as Localized,
+  titleRest: {
+    fa: "تجربه‌های دیجیتالی که کسب‌وکار شما را جلو می‌برند",
+    en: "We build digital experiences that move businesses",
+  } as Localized,
+  lead: {
+    fa: "استراتژی، طراحی و توسعه — در یک استودیو. بیایید ایده‌ی شما را به یک حضور آنلاین قدرتمند تبدیل کنیم.",
+    en: "Strategy. Design. Development — all in one place. Let's turn your ideas into a powerful online presence.",
+  } as Localized,
+  primary: homeHero.primary,
+  secondary: homeHero.secondary,
+};
+
+export const work = {
+  label: { fa: "کارهای انتخاب‌شده", en: "Selected work" } as Localized,
+  title: { fa: "پروژه‌هایی که خودشان حرف می‌زنند.", en: "Projects that speak for themselves." } as Localized,
+  lead: {
+    fa: "نگاهی به ساخته‌های اخیر ما؛ از سامانه‌های واقعی تا مسیرهایی که برای کسب‌وکار شما می‌سازیم.",
+    en: "A glimpse into our recent work; from a real shipped system to the paths we build for businesses.",
+  } as Localized,
+  viewAll: { fa: "دیدن همه پروژه‌ها", en: "View all projects" } as Localized,
+};
+
+export const workCards = {
+  flagship: {
+    tag: { fa: "سامانه و نرم‌افزار", en: "System & software" } as Localized,
+    title: flagshipShort,
+    subtitle: { fa: "حضور و غیاب آنلاین با GPS", en: "Online attendance with GPS" } as Localized,
+    href: "https://hg.hami87.com",
+    external: true,
+  },
+  web: {
+    tag: { fa: "وب و نرم‌افزار", en: "Web & software" } as Localized,
+    title: { fa: "سایت و سامانه تحت وب", en: "Websites & web systems" } as Localized,
+    subtitle: { fa: "از حضور آنلاین تا پنل‌های مدیریتی", en: "From a presence to admin panels" } as Localized,
+    href: "/services/web-software",
+  },
+  smart: {
+    tag: { fa: "هوش مصنوعی", en: "AI" } as Localized,
+    title: { fa: "راهکارهای هوشمند", en: "Smart solutions" } as Localized,
+    subtitle: { fa: "ابزارهای AI متناسب با نیاز واقعی", en: "AI tools for real needs" } as Localized,
+    href: "/services/ai",
+  },
+};

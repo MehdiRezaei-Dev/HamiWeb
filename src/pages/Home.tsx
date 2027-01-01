@@ -1,12 +1,13 @@
-// Home — the continuous page. The original's section order, kept exactly:
-// hero → specialties → services → about → solutions → process → FAQ →
-// journal → contact. The hero is the "Hami Console" moment over the
-// terrain; the sections flow into one scroll under the glass bar.
+// Home — the continuous page. The original's section order is kept
+// (hero → specialties → services → work → about → solutions → process →
+// FAQ → journal → contact); 0.10 gives the hero its sticky scroll scene
+// with the 3D brand mark and floating site mockups, a facts strip, and
+// the interactive work cards — everything still glass over the terrain.
 
-import { useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactElement } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Glass, Button, Input, Select, Checkbox, Dialog } from "glisse";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import {
   ChevronDown,
   CircleCheck,
@@ -14,10 +15,13 @@ import {
   MessageCircle,
   Phone,
   Send,
+  Sparkles,
 } from "lucide-react";
 import { useI18n } from "../i18n/I18nProvider";
+import { useTheme } from "../theme/ThemeProvider";
 import { useSound } from "../sound/useSound";
 import { usePageTitle } from "../lib/usePageTitle";
+import { useWebGL } from "../lib/useWebGL";
 import { SectionShell } from "../components/SectionShell";
 import { Reveal } from "../components/Reveal";
 import { TraceCanvas } from "../components/TraceCanvas";
@@ -25,12 +29,26 @@ import { ConsolePanel } from "../components/ConsolePanel";
 import { FAQAccordion } from "../components/FAQAccordion";
 import { GlassCard, GlassPanel } from "../components/GlassCard";
 import { Segmented } from "../components/Segmented";
+import { StatsStrip } from "../components/StatsStrip";
+import { MockupWindow } from "../components/MockupWindow";
+import { ProjectCard, SceneAttendance, SceneDashboard, SceneSite, type ProjectCardData } from "../components/ProjectCard";
+import { BrandObjectCss } from "../components/BrandObjectCss";
+import {
+  ArtSpecialties,
+  ArtSolutions,
+  ArtProcess,
+  ArtJournal,
+  ArtContact,
+} from "../components/SectionArt";
 import { ForwardIcon, SERVICE_ICONS } from "../components/icons";
 import { titles, heroDeco, studio, phones, messengers, form, misc } from "../content/shared";
 import {
   homeHero,
+  heroV2,
   specialties,
   servicesGrid,
+  work,
+  workCards,
   about,
   solutions,
   process,
@@ -38,10 +56,42 @@ import {
   blogTeaser,
   contact,
 } from "../content/home";
-const EASE = [0.22, 1, 0.36, 1] as const;
-
 import { services } from "../content/services";
 import { blogPosts } from "../content/blog";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+// The 3D mark loads in its own chunk; the CSS twin covers the first paint,
+// the lite tier and WebGL-less devices.
+const BrandObject3D = lazy(() =>
+  import("../components/BrandObject3D").then((m) => ({ default: m.BrandObject3D })),
+);
+
+function BrandMark() {
+  const { tier } = useTheme();
+  const webgl = useWebGL();
+  const show3D = tier === "full" && webgl;
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (!show3D) return;
+    let alive = true;
+    void import("../components/BrandObject3D")
+      .then(() => alive && setReady(true))
+      .catch(() => alive && setReady(false));
+    return () => {
+      alive = false;
+    };
+  }, [show3D]);
+
+  if (show3D && ready)
+    return (
+      <Suspense fallback={null}>
+        <BrandObject3D className="brand-object" />
+      </Suspense>
+    );
+  return <BrandObjectCss className="brand-object brand-object-css" />;
+}
 
 export function Home() {
   usePageTitle(titles.home);
@@ -49,8 +99,10 @@ export function Home() {
   return (
     <>
       <Hero />
+      <StatsStrip />
       <Specialties />
       <ServicesGrid />
+      <Work />
       <About />
       <Solutions />
       <Process />
@@ -61,47 +113,91 @@ export function Home() {
   );
 }
 
-/* ---------- Hero: the console scene ---------- */
+/* ---------- Hero: sticky scene, spread by scroll ---------- */
 
 function Hero() {
-  const { loc } = useI18n();
+  const { loc, lang } = useI18n();
   const { play } = useSound();
   const navigate = useNavigate();
+  const track = useRef<HTMLElement>(null);
+
+  // The "a little bit of unlimited scroll": the first screen holds for a
+  // moment while the scene spreads and the copy lifts away.
+  const { scrollYProgress } = useScroll({
+    target: track,
+    offset: ["start start", "end start"],
+  });
+  const copyY = useTransform(scrollYProgress, [0, 1], [0, -70]);
+  const copyOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
+  const objectY = useTransform(scrollYProgress, [0, 1], [0, -110]);
+  const objectRotate = useTransform(scrollYProgress, [0, 1], [0, lang === "fa" ? -18 : 18]);
+  const m1 = useTransform(scrollYProgress, [0, 1], [0, lang === "fa" ? 110 : -110]);
+  const m2 = useTransform(scrollYProgress, [0, 1], [0, -150]);
+  const m3 = useTransform(scrollYProgress, [0, 1], [0, lang === "fa" ? -60 : 60]);
 
   return (
-    <section id="hero" className="hero" aria-label={loc(homeHero.title)}>
-      <TraceCanvas className="hero-canvas ambient" />
-      <div className="content hero-inner">
-        <div className="hero-copy">
-          <span className="mono" dir="ltr">
-            {heroDeco.ai}
-          </span>
-          <h1 className="hero-title">{loc(homeHero.title)}</h1>
-          <p className="hero-lead">{loc(homeHero.lead)}</p>
-          <div className="hero-actions">
-            <Button variant="filled" size="lg" onClick={() => navigate("/services")}>
-              {loc(homeHero.primary)}
-            </Button>
-            <Button size="lg" onClick={() => navigate("/projects")}>
-              {loc(homeHero.secondary)}
-            </Button>
+    <section id="hero" className="hero-track" ref={track}>
+      <div className="hero-sticky">
+        <TraceCanvas className="hero-canvas ambient" />
+        <div className="content hero-stage">
+          <motion.div className="hero-copy" style={{ y: copyY, opacity: copyOpacity }}>
+            <span className="hero-pill">
+              <span className="hero-pill-dot" aria-hidden="true" />
+              {loc(heroV2.pill)}
+              <Sparkles size={14} aria-hidden="true" />
+            </span>
+            <h1 className="hero-title">
+              {loc(heroV2.titleRest)}{" "}
+              <span className="hero-accent">
+                {loc(heroV2.titleAccent)}
+                <svg className="hero-underline" viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M2 9 C 30 3, 90 3, 118 8" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                </svg>
+              </span>
+              <span className="hero-accent-dot">.</span>
+            </h1>
+            <p className="hero-lead">{loc(heroV2.lead)}</p>
+            <div className="hero-actions">
+              <Button variant="filled" size="lg" onClick={() => navigate("/services")}>
+                {loc(homeHero.primary)}
+              </Button>
+              <Button size="lg" onClick={() => navigate("/projects")}>
+                {loc(homeHero.secondary)}
+              </Button>
+            </div>
+          </motion.div>
+
+          <div className="hero-visual">
+            <motion.div className="hero-object" style={{ y: objectY, rotate: objectRotate }}>
+              <BrandMark />
+            </motion.div>
+            <motion.div className="hero-mockup hero-mockup-1" style={{ y: m1 }}>
+              <MockupWindow scene="analytics" />
+            </motion.div>
+            <motion.div className="hero-mockup hero-mockup-2" style={{ y: m2 }}>
+              <MockupWindow scene="coffee" />
+            </motion.div>
+            <motion.div className="hero-mockup hero-mockup-3" style={{ y: m3 }}>
+              <MockupWindow scene="architecture" />
+            </motion.div>
+            <Reveal className="hero-console">
+              <ConsolePanel />
+            </Reveal>
           </div>
         </div>
-        <Reveal>
-          <ConsolePanel />
-        </Reveal>
+
+        <button
+          type="button"
+          className="hero-scroll"
+          onClick={() => {
+            play("transition");
+            document.getElementById("specialties")?.scrollIntoView({ behavior: "smooth" });
+          }}
+        >
+          {loc(heroDeco.scroll)}
+          <ChevronDown size={16} aria-hidden="true" />
+        </button>
       </div>
-      <button
-        type="button"
-        className="hero-scroll"
-        onClick={() => {
-          play("transition");
-          document.getElementById("specialties")?.scrollIntoView({ behavior: "smooth" });
-        }}
-      >
-        {loc(heroDeco.scroll)}
-        <ChevronDown size={16} aria-hidden="true" />
-      </button>
     </section>
   );
 }
@@ -112,6 +208,7 @@ function Specialties() {
   const { loc } = useI18n();
   return (
     <SectionShell id="specialties" index={specialties.index} title={specialties.title}>
+      <ArtSpecialties />
       <div className="card-grid card-grid-3">
         {specialties.items.map((item, i) => (
           <Reveal key={item.index} index={i}>
@@ -161,6 +258,55 @@ function ServicesGrid() {
   );
 }
 
+/* ---------- Work: the interactive project cards ---------- */
+
+function Work() {
+  const { loc } = useI18n();
+  const navigate = useNavigate();
+  const { play } = useSound();
+
+  const cards: { data: ProjectCardData; scene: ReactElement }[] = [
+    { data: workCards.flagship, scene: <SceneAttendance /> },
+    { data: workCards.web, scene: <SceneSite /> },
+    { data: workCards.smart, scene: <SceneDashboard /> },
+  ];
+
+  return (
+    <SectionShell id="work" title={work.title} lead={work.lead}>
+      <div className="work-head-row">
+        <span className="hero-pill work-pill">
+          <span className="hero-pill-dot" aria-hidden="true" />
+          {loc(work.label)}
+        </span>
+        <button
+          type="button"
+          className="card-link"
+          onClick={() => navigate("/projects")}
+        >
+          {loc(work.viewAll)}
+          <ForwardIcon />
+        </button>
+      </div>
+      <div className="work-grid">
+        {cards.map(({ data, scene }, i) => (
+          <Reveal key={data.title.en} index={i}>
+            <ProjectCard
+              data={data}
+              index={i}
+              onNavigate={(to) => {
+                play("click");
+                navigate(to);
+              }}
+            >
+              {scene}
+            </ProjectCard>
+          </Reveal>
+        ))}
+      </div>
+    </SectionShell>
+  );
+}
+
 /* ---------- 02 About ---------- */
 
 function About() {
@@ -194,7 +340,6 @@ function Solutions() {
   return (
     <SectionShell id="solutions" index={solutions.index} title={solutions.title} lead={solutions.intro}>
       <Reveal>
-        {/* One card holds the tabs, the counter and the story, as a console screen would. */}
         <GlassPanel className="solutions-stage">
           <div className="solutions-counter" data-sound="toggle">
             <Segmented
@@ -207,6 +352,7 @@ function Solutions() {
               {fmt(index + 1)} / {fmt(solutions.tabs.length)}
             </span>
           </div>
+          <ArtSolutions active={index} />
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={tab}
@@ -232,6 +378,7 @@ function Process() {
   const { loc } = useI18n();
   return (
     <SectionShell id="process" index={process.index} title={process.title}>
+      <ArtProcess />
       <div className="process-grid">
         {process.steps.map((step, i) => (
           <Reveal key={step.title.en} index={i}>
@@ -270,6 +417,7 @@ function BlogTeaser() {
 
   return (
     <SectionShell id="blog" title={blogTeaser.title}>
+      <ArtJournal />
       <div className="card-grid card-grid-2" style={{ marginBlockEnd: "var(--space-5)" }}>
         {posts.map((post, i) => (
           <Reveal key={post.slug} index={i}>
@@ -293,7 +441,13 @@ function BlogTeaser() {
 
 /* ---------- 05 Contact ---------- */
 
-type ContactValues = { name: string; business: string; contactInfo: string; service: string; message: string };
+type ContactValues = {
+  name: string;
+  business: string;
+  contactInfo: string;
+  service: string;
+  message: string;
+};
 
 const FORM_FIELDS = {
   name: form.name,
@@ -304,14 +458,22 @@ const FORM_FIELDS = {
 function Contact() {
   const { loc, lang } = useI18n();
   const { play } = useSound();
-  const [values, setValues] = useState<ContactValues>({ name: "", business: "", contactInfo: "", service: "", message: "" });
+  const [values, setValues] = useState<ContactValues>({
+    name: "",
+    business: "",
+    contactInfo: "",
+    service: "",
+    message: "",
+  });
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<keyof ContactValues | "consent", string>>>({});
   const [reviewOpen, setReviewOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const set = (key: keyof ContactValues) => (value: string) =>
-    setValues((prev) => ({ ...prev, [key]: value }));
+  const set =
+    (key: keyof ContactValues) =>
+    (value: string) =>
+      setValues((prev) => ({ ...prev, [key]: value }));
 
   const composed = () =>
     [
@@ -319,7 +481,12 @@ function Contact() {
       values.business && `${loc(form.business)}: ${values.business}`,
       `${loc(form.contactInfo)}: ${values.contactInfo}`,
       values.service &&
-        `${loc(form.service)}: ${loc(form.serviceOptions.find((option) => option.value === values.service)?.label ?? { fa: "", en: "" })}`,
+        `${loc(form.service)}: ${
+          loc(
+            form.serviceOptions.find((option) => option.value === values.service)
+              ?.label ?? { fa: "", en: "" },
+          )
+        }`,
       `${loc(form.message)}: ${values.message}`,
     ]
       .filter(Boolean)
@@ -353,7 +520,7 @@ function Contact() {
 
   const whatsappHref = `https://wa.me/989136875687?text=${encodeURIComponent(composed())}`;
 
-  const labelled = (key: "name" | "business" | "contactInfo") => ({
+  const labelled = (key: keyof typeof FORM_FIELDS) => ({
     value: values[key],
     onValueChange: set(key),
     "aria-label": loc(FORM_FIELDS[key]),
@@ -361,6 +528,7 @@ function Contact() {
 
   return (
     <SectionShell id="contact" index={contact.index} title={contact.title} lead={contact.lead}>
+      <ArtContact />
       <div className="contact-grid">
         <Reveal className="contact-info">
           <ul className="contact-channels">
@@ -374,11 +542,21 @@ function Contact() {
             ))}
           </ul>
           <div className="contact-messengers">
-            <a href={messengers.whatsapp.href} target="_blank" rel="noreferrer" aria-label={loc(messengers.whatsapp.label)}>
+            <a
+              href={messengers.whatsapp.href}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={loc(messengers.whatsapp.label)}
+            >
               <MessageCircle size={16} aria-hidden="true" />
               {loc(messengers.whatsapp.label)}
             </a>
-            <a href={messengers.telegram.href} target="_blank" rel="noreferrer" aria-label={loc(messengers.telegram.label)}>
+            <a
+              href={messengers.telegram.href}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={loc(messengers.telegram.label)}
+            >
               <Send size={16} aria-hidden="true" />
               {loc(messengers.telegram.label)}
             </a>
@@ -391,7 +569,7 @@ function Contact() {
         </Reveal>
 
         <Reveal index={1}>
-          <Glass className="glass-deep" style={{ borderRadius: "var(--radius-panel)" }}>
+          <Glass style={{ borderRadius: "var(--radius-panel)" }} className="glass-deep">
             <form
               className="contact-form glass-panel"
               noValidate
@@ -430,7 +608,10 @@ function Contact() {
                   <Select
                     id="f-service"
                     aria-label={loc(form.service)}
-                    items={form.serviceOptions.map((option) => ({ value: option.value, label: loc(option.label) }))}
+                    items={form.serviceOptions.map((option) => ({
+                      value: option.value,
+                      label: loc(option.label),
+                    }))}
                     value={values.service}
                     onValueChange={set("service")}
                   />
@@ -455,7 +636,11 @@ function Contact() {
               <div>
                 <label className="form-consent">
                   <span data-sound="toggle">
-                    <Checkbox checked={consent} onCheckedChange={setConsent} aria-label={loc(form.consent)} />
+                    <Checkbox
+                      checked={consent}
+                      onCheckedChange={setConsent}
+                      aria-label={loc(form.consent)}
+                    />
                   </span>
                   <span>
                     {loc(form.consent)}{" "}
@@ -490,7 +675,10 @@ function Contact() {
           <>
             <Button onClick={() => setReviewOpen(false)}>{loc(form.back)}</Button>
             <Button onClick={copyText}>{copied ? loc(form.copied) : loc(form.copy)}</Button>
-            <Button variant="filled" onClick={() => window.open(whatsappHref, "_blank", "noopener")}>
+            <Button
+              variant="filled"
+              onClick={() => window.open(whatsappHref, "_blank", "noopener")}
+            >
               {loc(form.sendWhatsapp)}
             </Button>
           </>
@@ -499,7 +687,10 @@ function Contact() {
         <pre className="review-text" dir={lang === "fa" ? "rtl" : "ltr"}>
           {composed()}
         </pre>
-        <span className="form-note" style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-2)" }}>
+        <span
+          className="form-note"
+          style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-2)" }}
+        >
           <CircleCheck size={14} aria-hidden="true" />
           {loc(form.note)}
         </span>

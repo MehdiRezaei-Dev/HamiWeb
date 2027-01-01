@@ -1,9 +1,9 @@
-// NavToolbar — the floating glass bar: brand, the page links, the theme
-// and language toggles, the Theme Studio. Below 860px the page links and
-// the project action fold into a menu; the toggles and the Studio stay in
-// reach, so no phone has to go through the menu to reach settings. The
-// bar draws in a little once the page has moved under it. Links are
-// toolbar buttons with a pressed state for the page you are on.
+// NavToolbar — the floating glass pill (0.10): the brand at one end, the
+// page links, and at the far end the "start a project" action plus the
+// theme, language and Studio controls as circular glass buttons. Below
+// 860px the links and the action fold into a menu; the controls stay in
+// reach. Links are toolbar buttons with a pressed state for the page you
+// are on; the bar condenses once the page has moved under it.
 
 import { useEffect, useState } from "react";
 import { Toolbar, Menu, Button } from "glisse";
@@ -48,6 +48,19 @@ export function NavToolbar({ onOpenStudio }: { onOpenStudio: () => void }) {
         aria-label={loc(nav.aria)}
         items={[
           <a key="brand" className="nav-brand" href="/" onClick={(e) => { e.preventDefault(); navigate("/"); }}>
+            <span className="nav-brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="22" height="22">
+                <rect width="20" height="20" rx="6" fill="var(--accent)" />
+                <path
+                  d="M4.5 13.5 C 7.5 13.5 7.5 6.5 10 6.5 C 12.5 6.5 12.5 13 15.5 13"
+                  fill="none"
+                  stroke="var(--accent-ink, #1c1408)"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+                <circle cx="10" cy="6.5" r="1.8" fill="var(--accent-ink, #1c1408)" />
+              </svg>
+            </span>
             <span className="nav-brand-name">{loc(brand.name)}</span>
             <span className="nav-brand-latin">{brand.latin}</span>
           </a>,
@@ -60,7 +73,7 @@ export function NavToolbar({ onOpenStudio }: { onOpenStudio: () => void }) {
                   onSelect: go(page.to),
                   pressed: isCurrent(page.to),
                 })),
-                <Button key="action" size="sm" onClick={go("/#contact")}>
+                <Button key="action" size="sm" variant="filled" onClick={go("/#contact")}>
                   {loc(nav.cta)}
                 </Button>,
               ]),

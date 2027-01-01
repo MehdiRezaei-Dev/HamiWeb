@@ -3,7 +3,7 @@
 
 import { Link, useNavigate } from "react-router-dom";
 import { Glass, Button } from "glisse";
-import { ArrowUpRight, CircleCheck, ExternalLink, MonitorSmartphone } from "lucide-react";
+import { ArrowUpRight, CircleCheck, ExternalLink } from "lucide-react";
 import { useI18n } from "../i18n/I18nProvider";
 import { usePageTitle } from "../lib/usePageTitle";
 import { PageHead } from "../components/PageHead";
@@ -11,6 +11,7 @@ import { Reveal } from "../components/Reveal";
 import { SectionShell } from "../components/SectionShell";
 import { GlassCard } from "../components/GlassCard";
 import { ForwardIcon } from "../components/icons";
+import { SceneAttendance } from "../components/ProjectCard";
 import { customProjects, flagship, products, projectsCta, projectsHero } from "../content/projects";
 import { misc, titles } from "../content/shared";
 
@@ -66,7 +67,7 @@ export function Projects() {
                 </a>
               </div>
               <div className="product-visual">
-                <MonitorSmartphone size={20} aria-hidden="true" className="card-icon" />
+                <SceneAttendance />
                 <span className="product-visual-domain">
                   <bdi>{flagship.href.replace("https://", "")}</bdi>
                 </span>

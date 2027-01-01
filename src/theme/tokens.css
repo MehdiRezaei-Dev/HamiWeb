@@ -89,6 +89,15 @@
   /* the light that follows the pointer, under the glass */
   --light-color: rgb(240 168 72 / 11%);
   --scrim: rgb(6 7 9 / 62%);
+
+  /* ambient gradient pools (0.10) — tinted with the accent family */
+  --ambient-1: rgb(240 168 72 / 13%);
+  --ambient-2: rgb(224 122 95 / 10%);
+  --ambient-3: rgb(122 132 160 / 9%);
+
+  /* the nav pill and lifted cards */
+  --glass-pill: rgb(28 31 38 / 52%);
+  --shadow-lift: 0 18px 48px rgb(0 0 0 / 35%);
 }
 
 /* ---------- Light: porcelain and ink, warm copper ---------- */
@@ -115,6 +124,13 @@
 
   --light-color: rgb(226 133 31 / 9%);
   --scrim: rgb(245 244 240 / 66%);
+
+  --ambient-1: rgb(226 133 31 / 14%);
+  --ambient-2: rgb(214 88 110 / 8%);
+  --ambient-3: rgb(120 140 170 / 10%);
+
+  --glass-pill: rgb(255 255 255 / 66%);
+  --shadow-lift: 0 18px 48px rgb(21 22 26 / 14%);
 }
 
 /* ---------- Glass intensity (global setting) ---------- */
