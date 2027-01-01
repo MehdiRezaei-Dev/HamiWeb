@@ -1,0 +1,49 @@
+/* Accent variants — the one bright element of the chrome.
+   Each accent has three values: --accent (decor: dots, the light, the
+   trace), --accent-fill, the deep shade glisse fills primary buttons with
+   (chosen so the white label it always draws reads at 4.5:1), and
+   --accent-text, accent used as text on a surface (also 4.5:1).
+   Adding an accent: copy a block, set the values, register it in
+   ThemeProvider ACCENTS. Nothing else changes. */
+
+:root,
+[data-accent="amber"] {
+  --accent: #f0a848;
+  --accent-fill: #9a6210;      /* white label ≈ 4.6:1 */
+  --accent-text: #e9a23c;
+}
+
+[data-theme="light"][data-accent="amber"] {
+  --accent: #e2851f;
+  --accent-fill: #9a5c0a;      /* white label ≈ 5.0:1 */
+  --accent-text: #a35f0c;      /* ≈ 4.6:1 on porcelain */
+}
+
+[data-accent="teal"] {
+  --accent: #52bdb0;
+  --accent-fill: #14655a;      /* white label ≈ 5.5:1 */
+  --accent-text: #62c6b9;
+}
+
+[data-theme="light"][data-accent="teal"] {
+  --accent: #12a08f;
+  --accent-fill: #0f6b5f;
+  --accent-text: #0d7265;
+}
+
+[data-accent="steel"] {
+  --accent: #95aac0;
+  --accent-fill: #43596c;      /* white label ≈ 5.4:1 */
+  --accent-text: #a4b6c9;
+}
+
+[data-theme="light"][data-accent="steel"] {
+  --accent: #5f7fa0;
+  --accent-fill: #3f5a73;
+  --accent-text: #416177;
+}
+
+/* Glisse consumes the accent here — the single place it is wired. */
+:root {
+  --lg-fill: var(--accent-fill);
+}

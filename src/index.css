@@ -1,0 +1,7 @@
+/* The entry stylesheet: the font, tokens, accents, components.
+   Glisse inserts its own stylesheet first, so everything here wins ties. */
+
+@import "@fontsource-variable/vazirmatn";
+@import "./theme/tokens.css";
+@import "./theme/accents.css";
+@import "./components/components.css";
